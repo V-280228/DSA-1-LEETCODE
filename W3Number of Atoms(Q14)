@@ -1,0 +1,66 @@
+import java.util.*;
+class Solution {
+    private int i;
+    public String countOfAtoms(String formula) {
+        i = 0;
+        Map<String, Integer> counts = parse(formula);
+
+        List<String> atoms = new ArrayList<>(counts.keySet());
+        Collections.sort(atoms);
+
+        StringBuilder sb = new StringBuilder();
+        for (String atom : atoms) {
+            sb.append(atom);
+            int count = counts.get(atom);
+            if (count > 1) {
+                sb.append(count);
+            }
+        }
+        return sb.toString();
+    }
+
+    private Map<String, Integer> parse(String formula) {
+        Map<String, Integer> map = new HashMap<>();
+        int n = formula.length();
+
+        while (i < n) {
+            char c = formula.charAt(i);
+            if (c == '(') {
+                i++; // consume '('
+                Map<String, Integer> inner = parse(formula);
+                int mult = parseCount(formula);
+                for (Map.Entry<String, Integer> entry : inner.entrySet()) {
+                    map.merge(entry.getKey(), entry.getValue() * mult, Integer::sum);
+                }
+            } else if (c == ')') {
+                i++; // consume ')'
+                return map;
+            } else {
+                String atom = parseAtom(formula);
+                int count = parseCount(formula);
+                map.merge(atom, count, Integer::sum);
+            }
+        }
+
+        return map;
+    }
+
+    private String parseAtom(String formula) {
+        int start = i++; // uppercase letter
+        while (i < formula.length() && Character.isLowerCase(formula.charAt(i))) {
+            i++;
+        }
+        return formula.substring(start, i);
+    }
+
+    private int parseCount(String formula) {
+        int start = i;
+        while (i < formula.length() && Character.isDigit(formula.charAt(i))) {
+            i++;
+        }
+        if (start == i) {
+            return 1;
+        }
+        return Integer.parseInt(formula.substring(start, i));
+    }
+    }
