@@ -1,0 +1,25 @@
+class Solution {
+    private static final long MOD = 1_000_000_007L;
+    public int countGoodNumbers(long n) {
+        long evenCount = (n + 1) / 2; // 0-indexed even positions: 5 choices (0, 2, 4, 6, 8)
+        long oddCount = n / 2;       // 0-indexed odd positions: 4 choices (2, 3, 5, 7)
+
+        long evenWays = modPow(5, evenCount, MOD);
+        long oddWays = modPow(4, oddCount, MOD);
+
+        return (int) ((evenWays * oddWays) % MOD);
+    }
+
+    private long modPow(long base, long exp, long mod) {
+        long result = 1;
+        base %= mod;
+        while (exp > 0) {
+            if ((exp & 1L) == 1L) {
+                result = (result * base) % mod;
+            }
+            base = (base * base) % mod;
+            exp >>= 1;
+        }
+        return result;
+    }
+}
