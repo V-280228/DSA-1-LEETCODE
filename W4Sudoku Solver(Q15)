@@ -1,0 +1,54 @@
+class Solution {
+    private final boolean[][] rows = new boolean[9][9];
+    private final boolean[][] cols = new boolean[9][9];
+    private final boolean[][] boxes = new boolean[9][9];
+    public void solveSudoku(char[][] board) {
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                char ch = board[r][c];
+                if (ch != '.') {
+                    int digit = ch - '1';
+                    rows[r][digit] = true;
+                    cols[c][digit] = true;
+                    boxes[boxIndex(r, c)][digit] = true;
+                }
+            }
+        }
+        backtrack(board, 0, 0);
+    }
+
+    private boolean backtrack(char[][] board, int r, int c) {
+        if (r == 9) {
+            return true;
+        }
+        if (c == 9) {
+            return backtrack(board, r + 1, 0);
+        }
+        if (board[r][c] != '.') {
+            return backtrack(board, r, c + 1);
+        }
+
+        int box = boxIndex(r, c);
+        for (int digit = 0; digit < 9; digit++) {
+            if (rows[r][digit] || cols[c][digit] || boxes[box][digit]) {
+                continue;
+            }
+
+            board[r][c] = (char) ('1' + digit);
+            rows[r][digit] = cols[c][digit] = boxes[box][digit] = true;
+
+            if (backtrack(board, r, c + 1)) {
+                return true;
+            }
+
+            board[r][c] = '.';
+            rows[r][digit] = cols[c][digit] = boxes[box][digit] = false;
+        }
+
+        return false;
+    }
+
+    private int boxIndex(int r, int c) {
+        return (r / 3) * 3 + (c / 3);
+    }
+}
